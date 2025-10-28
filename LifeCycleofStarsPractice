@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Life Cycles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #2d1b4e 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            color: #b8b8d0;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .star-type {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid;
+        }
+        
+        .low-mass { border-left-color: #ff6b6b; }
+        .average-mass { border-left-color: #ffd93d; }
+        .massive { border-left-color: #6bcfff; }
+        
+        .star-type h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .stage {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .stage h3 {
+            color: #a8c5ff;
+            margin-bottom: 10px;
+        }
+        
+        .stage-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+        }
+        
+        .star-image {
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            background: #000;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            border: 2px solid #667eea;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .option-btn {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .option-btn.correct {
+            background: rgba(75, 181, 67, 0.3);
+            border-color: #4bb543;
+        }
+        
+        .option-btn.incorrect {
+            background: rgba(255, 59, 48, 0.3);
+            border-color: #ff3b30;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            line-height: 1.6;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: rgba(75, 181, 67, 0.2);
+            border: 2px solid #4bb543;
+            color: #4bb543;
+        }
+        
+        .feedback.incorrect {
+            background: rgba(255, 59, 48, 0.2);
+            border: 2px solid #ff3b30;
+            color: #ffb3b3;
+        }
+        
+        .feedback strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .score {
+            text-align: center;
+            font-size: 1.5em;
+            margin-top: 20px;
+            color: #ffd700;
+        }
+        
+        .next-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            display: none;
+        }
+        
+        .next-btn.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⭐ The Life Cycle of Stars ⭐</h1>
+            <p class="subtitle">Exploring how stars are born, live, and die</p>
+        </header>
+        
+        <nav>
+            <button class="nav-btn active" onclick="showSection('intro')">Introduction</button>
+            <button class="nav-btn" onclick="showSection('low-mass')">Low Mass Stars</button>
+            <button class="nav-btn" onclick="showSection('average')">Average Stars</button>
+            <button class="nav-btn" onclick="showSection('massive')">Massive Stars</button>
+            <button class="nav-btn" onclick="showSection('practice')">Practice Quiz</button>
+        </nav>
+        
+        <div id="intro" class="content-section active">
+            <div class="star-type">
+                <h2>Understanding Stellar Evolution</h2>
+                <p>Stars are born, live out their lives, and eventually die. The path a star takes through its life depends primarily on one factor: its <strong>mass</strong>. More massive stars live fast and die young, while smaller stars can shine for trillions of years.</p>
+                
+                <div class="stage">
+                    <h3>🌟 All Stars Begin the Same Way</h3>
+                    <p>Every star begins as a cloud of gas and dust called a <strong>nebula</strong>. Gravity pulls the material together, and as it collapses, the center heats up. When the core reaches about 10 million degrees Celsius, nuclear fusion begins, and a star is born!</p>
+                </div>
+                
+                <div class="stage">
+                    <h3>📊 Mass Categories</h3>
+                    <p><strong>Low Mass Stars:</strong> Less than 0.5 solar masses (half the mass of our Sun)</p>
+                    <p><strong>Average Mass Stars:</strong> 0.5 to 8 solar masses (like our Sun)</p>
+                    <p><strong>Massive Stars:</strong> More than 8 solar masses</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="low-mass" class="content-section">
+            <div class="star-type low-mass">
+                <h2>Low Mass Stars (< 0.5 Solar Masses)</h2>
+                <p>These small, cool stars are the most common in the universe and have the longest lifespans—potentially trillions of years!</p>
+                
+                <div class="stage">
+                    <span class="stage-number">1</span>
+                    <h3>Nebula</h3>
+                    <p>A cloud of gas and dust begins to collapse under gravity. The rotation causes it to flatten into a disk.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">2</span>
+                    <h3>Protostar</h3>
+                    <p>As material accumulates, the core heats up. The object is not yet hot enough for fusion—it shines only from gravitational energy.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">3</span>
+                    <h3>Main Sequence (Red Dwarf)</h3>
+                    <p>Nuclear fusion begins! The star fuses hydrogen into helium in its core. These red dwarfs are cool (2,000-3,500 K) and can remain stable for trillions of years. None have died yet since the universe isn't old enough!</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">4</span>
+                    <h3>Theoretical End Stage</h3>
+                    <p>Eventually (in the distant future), these stars will slowly cool and fade, becoming white dwarfs and then black dwarfs. This hasn't happened yet in our universe's history.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="average" class="content-section">
+            <div class="star-type average-mass">
+                <h2>Average Mass Stars (0.5-8 Solar Masses)</h2>
+                <p>Stars like our Sun follow this path, living for billions of years before ending as white dwarfs.</p>
+                
+                <div class="stage">
+                    <span class="stage-number">1</span>
+                    <h3>Nebula</h3>
+                    <p>A stellar nursery where gas and dust collapse to form new stars. The Orion Nebula is a famous example!</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">2</span>
+                    <h3>Protostar</h3>
+                    <p>The collapsing cloud heats up and begins to glow. Strong stellar winds may blow away surrounding material.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">3</span>
+                    <h3>Main Sequence Star</h3>
+                    <p>The star spends about 90% of its life here, steadily fusing hydrogen into helium. Our Sun is currently in this stage and will remain here for another 5 billion years.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">4</span>
+                    <h3>Red Giant</h3>
+                    <p>When hydrogen runs out in the core, the core contracts and heats up. The outer layers expand dramatically, and the star becomes hundreds of times larger and cooler (redder). Helium fusion begins in the core.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">5</span>
+                    <h3>Planetary Nebula</h3>
+                    <p>The outer layers are ejected into space, creating a beautiful glowing shell of gas. Despite the name, this has nothing to do with planets—early astronomers thought they looked like planets through telescopes!</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">6</span>
+                    <h3>White Dwarf</h3>
+                    <p>The hot, dense core remains—about the size of Earth but with half the mass of the Sun! No fusion occurs; it simply radiates heat. Over trillions of years, it will cool to become a black dwarf.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="massive" class="content-section">
+            <div class="star-type massive">
+                <h2>Massive Stars (> 8 Solar Masses)</h2>
+                <p>These stellar giants burn bright and fast, ending their lives in spectacular supernova explosions!</p>
+                
+                <div class="stage">
+                    <span class="stage-number">1</span>
+                    <h3>Nebula</h3>
+                    <p>Massive stars form in the densest regions of nebulae, often in clusters with other massive stars.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">2</span>
+                    <h3>Protostar</h3>
+                    <p>Due to their mass, these protostars heat up quickly and begin fusion sooner than smaller stars.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">3</span>
+                    <h3>Main Sequence Star (Blue/Hot)</h3>
+                    <p>These stars are extremely hot (over 30,000 K) and blue-white in color. They burn through their hydrogen fuel rapidly—sometimes in just a few million years!</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">4</span>
+                    <h3>Red Supergiant</h3>
+                    <p>The star expands to enormous size—some are large enough to engulf the orbit of Mars! The core fuses increasingly heavy elements: helium, carbon, oxygen, and eventually iron.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">5</span>
+                    <h3>Supernova</h3>
+                    <p>When the core becomes iron, fusion stops (iron fusion doesn't release energy). The core collapses in less than a second, then rebounds, creating a massive explosion that outshines an entire galaxy! This explosion creates and disperses elements heavier than iron.</p>
+                </div>
+                
+                <div class="stage">
+                    <span class="stage-number">6</span>
+                    <h3>Neutron Star or Black Hole</h3>
+                    <p><strong>Neutron Star:</strong> If the core is 1.4-3 solar masses, it becomes an incredibly dense neutron star (a teaspoon would weigh billions of tons!).</p>
+                    <p><strong>Black Hole:</strong> If the core is more than 3 solar masses, gravity is so strong that not even light can escape—a black hole is formed.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="practice" class="content-section">
+            <div class="quiz-container">
+                <h2 style="text-align: center; color: #ffd700; margin-bottom: 30px;">Practice Quiz: Identify the Stage!</h2>
+                <div class="score">Score: <span id="score">0</span> | Questions: <span id="questionCount">0</span></div>
+                
+                <div id="quiz-content"></div>
+                
+                <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentQuestion = 0;
+        let score = 0;
+        let recentQuestions = [];
+        
+        const questions = [
+            {
+                description: "A cloud of gas and dust is collapsing under its own gravity, beginning to form a new star system.",
+                type: "nebula",
+                correct: "Nebula",
+                options: ["Nebula", "Protostar", "Main Sequence", "White Dwarf"],
+                explanation: "This is a nebula - the stellar nursery where stars form. A protostar would be more compact and glowing, a main sequence star would be actively fusing hydrogen with a stable spherical shape, and a white dwarf is a small, hot stellar remnant."
+            },
+            {
+                description: "A collapsing ball of gas that is heating up and glowing, but has not yet reached the temperature needed to start nuclear fusion in its core. It's still gathering material from the surrounding cloud.",
+                type: "protostar",
+                correct: "Protostar",
+                options: ["Nebula", "Protostar", "Main Sequence", "Red Giant"],
+                explanation: "This is a protostar - a forming star that hasn't started fusion yet. A nebula is still a diffuse cloud, not yet collapsed. Main sequence stars are actively fusing hydrogen. Red giants have already evolved past the main sequence stage."
+            },
+            {
+                description: "A yellow star similar to our Sun is steadily fusing hydrogen into helium in its core. It has been stable for billions of years.",
+                type: "main-sequence",
+                correct: "Main Sequence Star",
+                options: ["Protostar", "Main Sequence Star", "Red Giant", "White Dwarf"],
+                explanation: "This is a main sequence star - stable and fusing hydrogen in its core. A protostar hasn't started fusion yet, a red giant has exhausted core hydrogen and expanded greatly, and a white dwarf no longer performs fusion."
+            },
+            {
+                description: "A massive star has exhausted its hydrogen. Its core is contracting while outer layers expand enormously. It's now cool and red in color.",
+                type: "red-supergiant",
+                correct: "Red Supergiant",
+                options: ["Red Giant", "Red Supergiant", "Supernova", "Main Sequence"],
+                explanation: "This is a red supergiant - from a massive star (>8 solar masses). Red giants come from average-mass stars and are smaller. A supernova is an explosion, not an expanded stellar stage. Main sequence stars are stable and haven't exhausted their core hydrogen."
+            },
+            {
+                description: "A dead stellar core about the size of Earth but incredibly dense and hot, slowly cooling over time. No fusion is occurring.",
+                type: "white-dwarf",
+                correct: "White Dwarf",
+                options: ["Neutron Star", "White Dwarf", "Protostar", "Black Hole"],
+                explanation: "This is a white dwarf - Earth-sized and no longer fusing. Neutron stars are much smaller (city-sized) and denser. Protostars are larger and still contracting toward fusion. Black holes have gravity so strong that nothing escapes - you couldn't see them glowing."
+            },
+            {
+                description: "A theoretical stellar remnant that no longer emits any light or heat. It's a completely cold, dark white dwarf that has radiated away all its thermal energy over trillions of years.",
+                type: "black-dwarf",
+                correct: "Black Dwarf",
+                options: ["White Dwarf", "Black Dwarf", "Black Hole", "Neutron Star"],
+                explanation: "This is a black dwarf - a white dwarf that has cooled completely (theoretical, as the universe isn't old enough for any to exist yet). White dwarfs are still hot and glowing. Black holes are collapsed cores with extreme gravity. Neutron stars are much denser stellar remnants."
+            },
+            {
+                description: "A massive explosion that briefly outshines an entire galaxy, creating and dispersing heavy elements throughout space.",
+                type: "supernova",
+                correct: "Supernova",
+                options: ["Red Supergiant", "Supernova", "Planetary Nebula", "Protostar"],
+                explanation: "This is a supernova - a catastrophic explosion from a massive star. A red supergiant is a pre-explosion stage (large but not exploding). Planetary nebulae are gentle ejections from average-mass stars, not explosions. Protostars are forming stars, not dying ones."
+            },
+            {
+                description: "An average-mass star has ejected its outer layers, creating a beautiful glowing shell of gas surrounding its core.",
+                type: "planetary-nebula",
+                correct: "Planetary Nebula",
+                options: ["Nebula", "Supernova", "Planetary Nebula", "Red Giant"],
+                explanation: "This is a planetary nebula - ejected layers from an average-mass star. A nebula is where stars form (beginning, not end). A supernova is a violent explosion from massive stars. A red giant still has its outer layers attached, not ejected."
+            },
+            {
+                description: "The collapsed core of a massive star made entirely of neutrons packed together. It's so dense that a teaspoon would weigh billions of tons, and it spins rapidly while emitting beams of radiation.",
+                type: "neutron-star",
+                correct: "Neutron Star",
+                options: ["White Dwarf", "Neutron Star", "Black Hole", "Protostar"],
+                explanation: "This is a neutron star - an incredibly dense remnant made of neutrons (city-sized) that emits radiation. White dwarfs are Earth-sized and much less dense. Black holes don't emit visible light beams (light can't escape). Protostars are forming stars, not collapsed cores."
+            },
+            {
+                description: "An average-mass star has run out of hydrogen in its core. It's now hundreds of times larger than before and has begun fusing helium.",
+                type: "red-giant",
+                correct: "Red Giant",
+                options: ["Main Sequence", "Red Giant", "Red Supergiant", "White Dwarf"],
+                explanation: "This is a red giant - an expanded average-mass star fusing helium. Main sequence stars are still fusing hydrogen in their cores. Red supergiants come from massive stars (>8 solar masses), not average ones. White dwarfs are much smaller and no longer fusing."
+            },
+            {
+                description: "A region of space where gravity is so strong that nothing, not even light, can escape its pull.",
+                type: "black-hole",
+                correct: "Black Hole",
+                options: ["Neutron Star", "Black Hole", "White Dwarf", "Protostar"],
+                explanation: "This is a black hole - gravity so strong that light cannot escape. Neutron stars are extremely dense but light can still escape. White dwarfs have normal gravity for their mass. Protostars are forming stars with regular stellar gravity."
+            }
+        ];
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (sectionId === 'practice') {
+                startQuiz();
+            }
+        }
+        
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            recentQuestions = [];
+            document.getElementById('score').textContent = score;
+            document.getElementById('questionCount').textContent = currentQuestion;
+            displayQuestion();
+        }
+        
+        function displayQuestion() {
+            // Select a question that hasn't been asked in the last 5 questions
+            let availableQuestions = questions.filter((q, index) => !recentQuestions.includes(index));
+            
+            // If we've gone through most questions, reset the recent list but keep the last 2
+            if (availableQuestions.length < 3) {
+                recentQuestions = recentQuestions.slice(-2);
+                availableQuestions = questions.filter((q, index) => !recentQuestions.includes(index));
+            }
+            
+            // Randomly select from available questions
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const selectedQuestion = availableQuestions[randomIndex];
+            const questionIndex = questions.indexOf(selectedQuestion);
+            
+            // Add to recent questions
+            recentQuestions.push(questionIndex);
+            
+            const q = selectedQuestion;
+            currentQuestion++;
+            document.getElementById('questionCount').textContent = currentQuestion;
+            
+            const quizContent = document.getElementById('quiz-content');
+            
+            quizContent.innerHTML = `
+                <div class="question">
+                    <h3>Question ${currentQuestion}</h3>
+                    <div class="star-image">
+                        <canvas id="starCanvas"></canvas>
+                    </div>
+                    <p style="font-size: 1.1em; margin: 20px 0;">${q.description}</p>
+                    <p style="font-weight: bold; color: #ffd700;">What stage is this star in?</p>
+                    <div class="options" id="options"></div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+            `;
+            
+            const optionsDiv = document.getElementById('options');
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, q.correct, q.explanation);
+                optionsDiv.appendChild(btn);
+            });
+            
+            document.getElementById('next-btn').classList.remove('show');
+            
+            // Draw the star visualization
+            drawStar(q.type);
+        }
+        
+        function drawStar(type) {
+            const canvas = document.getElementById('starCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 500;
+            canvas.height = 350;
+            
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Add stars in background
+            for (let i = 0; i < 100; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const size = Math.random() * 1.5;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            switch(type) {
+                case 'nebula':
+                    // Draw cloudy nebula
+                    for (let i = 0; i < 50; i++) {
+                        const offsetX = (Math.random() - 0.5) * 200;
+                        const offsetY = (Math.random() - 0.5) * 150;
+                        const size = Math.random() * 80 + 40;
+                        const gradient = ctx.createRadialGradient(
+                            centerX + offsetX, centerY + offsetY, 0,
+                            centerX + offsetX, centerY + offsetY, size
+                        );
+                        gradient.addColorStop(0, 'rgba(180, 100, 220, 0.3)');
+                        gradient.addColorStop(0.5, 'rgba(120, 80, 180, 0.15)');
+                        gradient.addColorStop(1, 'rgba(80, 60, 120, 0)');
+                        ctx.fillStyle = gradient;
+                        ctx.beginPath();
+                        ctx.arc(centerX + offsetX, centerY + offsetY, size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    break;
+                    
+                case 'protostar':
+                    // Draw glowing protostar with accretion disk
+                    // Accretion disk
+                    for (let i = 0; i < 6; i++) {
+                        const radius = 80 + i * 20;
+                        const diskGradient = ctx.createRadialGradient(centerX, centerY, radius - 10, centerX, centerY, radius + 10);
+                        diskGradient.addColorStop(0, 'rgba(200, 150, 100, 0)');
+                        diskGradient.addColorStop(0.5, `rgba(180, 120, 60, ${0.3 - i * 0.04})`);
+                        diskGradient.addColorStop(1, 'rgba(150, 100, 50, 0)');
+                        ctx.strokeStyle = diskGradient;
+                        ctx.lineWidth = 8;
+                        ctx.beginPath();
+                        ctx.ellipse(centerX, centerY, radius, radius * 0.25, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    
+                    // Central protostar
+                    const protoGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 60);
+                    protoGradient.addColorStop(0, '#ffddaa');
+                    protoGradient.addColorStop(0.5, '#ff9944');
+                    protoGradient.addColorStop(1, 'rgba(255, 100, 40, 0)');
+                    ctx.fillStyle = protoGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 60, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Jets from poles
+                    for (let jet = 0; jet < 2; jet++) {
+                        const direction = jet === 0 ? -1 : 1;
+                        const jetGradient = ctx.createLinearGradient(centerX, centerY, centerX, centerY + (direction * 100));
+                        jetGradient.addColorStop(0, 'rgba(150, 200, 255, 0.4)');
+                        jetGradient.addColorStop(1, 'rgba(100, 150, 200, 0)');
+                        ctx.fillStyle = jetGradient;
+                        ctx.fillRect(centerX - 8, centerY, 16, direction * 100);
+                    }
+                    break;
+                    
+                case 'main-sequence':
+                    // Draw yellow sun-like star
+                    const sunGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 80);
+                    sunGradient.addColorStop(0, '#fffef0');
+                    sunGradient.addColorStop(0.3, '#fff5b8');
+                    sunGradient.addColorStop(0.7, '#ffd700');
+                    sunGradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+                    ctx.fillStyle = sunGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 80, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Corona
+                    ctx.strokeStyle = 'rgba(255, 215, 0, 0.3)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 90, 0, Math.PI * 2);
+                    ctx.stroke();
+                    break;
+                    
+                case 'red-giant':
+                    // Draw large red giant
+                    const giantGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 120);
+                    giantGradient.addColorStop(0, '#ffb88c');
+                    giantGradient.addColorStop(0.4, '#ff7040');
+                    giantGradient.addColorStop(0.8, '#cc4020');
+                    giantGradient.addColorStop(1, 'rgba(200, 40, 20, 0)');
+                    ctx.fillStyle = giantGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 120, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'red-supergiant':
+                    // Draw enormous red supergiant
+                    const superGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 150);
+                    superGradient.addColorStop(0, '#ffccaa');
+                    superGradient.addColorStop(0.3, '#ff8855');
+                    superGradient.addColorStop(0.7, '#dd4422');
+                    superGradient.addColorStop(1, 'rgba(180, 30, 10, 0)');
+                    ctx.fillStyle = superGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 150, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'white-dwarf':
+                    // Draw small, hot white dwarf
+                    const whiteDwarfGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 30);
+                    whiteDwarfGradient.addColorStop(0, '#ffffff');
+                    whiteDwarfGradient.addColorStop(0.5, '#e8f0ff');
+                    whiteDwarfGradient.addColorStop(1, 'rgba(200, 220, 255, 0)');
+                    ctx.fillStyle = whiteDwarfGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 30, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Bright glow
+                    ctx.shadowBlur = 30;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    break;
+                    
+                case 'black-dwarf':
+                    // Draw very faint, dark stellar remnant
+                    const blackDwarfGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 35);
+                    blackDwarfGradient.addColorStop(0, '#2a2a3a');
+                    blackDwarfGradient.addColorStop(0.6, '#1a1a28');
+                    blackDwarfGradient.addColorStop(1, 'rgba(20, 20, 30, 0)');
+                    ctx.fillStyle = blackDwarfGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 35, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Very faint outline to show it exists
+                    ctx.strokeStyle = 'rgba(100, 100, 120, 0.3)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 35, 0, Math.PI * 2);
+                    ctx.stroke();
+                    break;
+                    
+                case 'planetary-nebula':
+                    // Draw central white dwarf
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    
+                    // Draw colorful expanding nebula shell with complex structure
+                    // Inner bright ring
+                    const innerRing = ctx.createRadialGradient(centerX, centerY, 50, centerX, centerY, 70);
+                    innerRing.addColorStop(0, 'rgba(100, 255, 255, 0)');
+                    innerRing.addColorStop(0.5, 'rgba(0, 255, 200, 0.6)');
+                    innerRing.addColorStop(1, 'rgba(0, 200, 255, 0)');
+                    ctx.fillStyle = innerRing;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 70, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Middle ring - blue/cyan
+                    const middleRing = ctx.createRadialGradient(centerX, centerY, 70, centerX, centerY, 100);
+                    middleRing.addColorStop(0, 'rgba(50, 150, 255, 0)');
+                    middleRing.addColorStop(0.5, 'rgba(100, 100, 255, 0.5)');
+                    middleRing.addColorStop(1, 'rgba(150, 50, 200, 0)');
+                    ctx.fillStyle = middleRing;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 100, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Outer ring - red/pink
+                    const outerRing = ctx.createRadialGradient(centerX, centerY, 100, centerX, centerY, 130);
+                    outerRing.addColorStop(0, 'rgba(255, 100, 150, 0)');
+                    outerRing.addColorStop(0.5, 'rgba(255, 80, 120, 0.4)');
+                    outerRing.addColorStop(1, 'rgba(200, 50, 100, 0)');
+                    ctx.fillStyle = outerRing;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 130, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Add some wispy details
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i / 8) * Math.PI * 2;
+                        const x = centerX + Math.cos(angle) * 90;
+                        const y = centerY + Math.sin(angle) * 90;
+                        const wispGradient = ctx.createRadialGradient(x, y, 0, x, y, 30);
+                        wispGradient.addColorStop(0, 'rgba(150, 200, 255, 0.3)');
+                        wispGradient.addColorStop(1, 'rgba(150, 200, 255, 0)');
+                        ctx.fillStyle = wispGradient;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 30, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    break;
+                    
+                case 'supernova':
+                    // Draw explosive supernova
+                    const explosionGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 140);
+                    explosionGradient.addColorStop(0, '#ffffff');
+                    explosionGradient.addColorStop(0.2, '#ffff88');
+                    explosionGradient.addColorStop(0.4, '#ffaa44');
+                    explosionGradient.addColorStop(0.6, '#ff6644');
+                    explosionGradient.addColorStop(0.8, '#cc3344');
+                    explosionGradient.addColorStop(1, 'rgba(100, 20, 40, 0)');
+                    ctx.fillStyle = explosionGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 140, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Add explosive rays
+                    for (let i = 0; i < 12; i++) {
+                        const angle = (i / 12) * Math.PI * 2;
+                        const length = 80 + Math.random() * 40;
+                        ctx.strokeStyle = `rgba(255, 200, 100, ${0.6 - i * 0.03})`;
+                        ctx.lineWidth = 8;
+                        ctx.beginPath();
+                        ctx.moveTo(centerX, centerY);
+                        ctx.lineTo(centerX + Math.cos(angle) * length, centerY + Math.sin(angle) * length);
+                        ctx.stroke();
+                    }
+                    
+                    // Bright core
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                    
+                case 'neutron-star':
+                    // Draw small, dense neutron star with magnetic field lines
+                    const neutronGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 20);
+                    neutronGradient.addColorStop(0, '#ddddff');
+                    neutronGradient.addColorStop(0.5, '#8888cc');
+                    neutronGradient.addColorStop(1, 'rgba(100, 100, 180, 0)');
+                    ctx.fillStyle = neutronGradient;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw radiation beams
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    for (let beam = 0; beam < 2; beam++) {
+                        ctx.rotate(Math.PI);
+                        const beamGradient = ctx.createLinearGradient(0, 0, 0, -120);
+                        beamGradient.addColorStop(0, 'rgba(150, 150, 255, 0.6)');
+                        beamGradient.addColorStop(0.5, 'rgba(100, 100, 255, 0.3)');
+                        beamGradient.addColorStop(1, 'rgba(80, 80, 200, 0)');
+                        ctx.fillStyle = beamGradient;
+                        ctx.fillRect(-15, -120, 30, 120);
+                    }
+                    ctx.restore();
+                    break;
+                    
+                case 'black-hole':
+                    // Draw accretion disk
+                    for (let i = 0; i < 8; i++) {
+                        const radius = 50 + i * 15;
+                        const diskGradient = ctx.createRadialGradient(centerX, centerY, radius - 10, centerX, centerY, radius + 10);
+                        diskGradient.addColorStop(0, 'rgba(255, 200, 100, 0)');
+                        diskGradient.addColorStop(0.5, `rgba(255, 150, 50, ${0.5 - i * 0.05})`);
+                        diskGradient.addColorStop(1, 'rgba(200, 80, 30, 0)');
+                        ctx.strokeStyle = diskGradient;
+                        ctx.lineWidth = 12;
+                        ctx.beginPath();
+                        ctx.ellipse(centerX, centerY, radius, radius * 0.3, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    
+                    // Draw black hole (event horizon)
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 40, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw gravitational lensing effect
+                    ctx.strokeStyle = 'rgba(100, 100, 150, 0.4)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, 45, 0, Math.PI * 2);
+                    ctx.stroke();
+                    break;
+            }
+        }
+        
+        function checkAnswer(selected, correct, explanation) {
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === correct) {
+                    btn.classList.add('correct');
+                }
+                if (btn.textContent === selected && selected !== correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            if (selected === correct) {
+                score++;
+                document.getElementById('score').textContent = score;
+                feedback.innerHTML = '<strong>✓ Correct! Well done!</strong>';
+                feedback.className = 'feedback correct show';
+            } else {
+                feedback.innerHTML = `<strong>✗ Incorrect.</strong><br><br>${explanation}`;
+                feedback.className = 'feedback incorrect show';
+            }
+            
+            document.getElementById('next-btn').classList.add('show');
+        }
+        
+        function nextQuestion() {
+            displayQuestion();
+        }
+    </script>
+</body>
+</html>
